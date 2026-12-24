@@ -26,7 +26,7 @@ wifi:
 captive_portal:
 
 ########################################
-# RS485 / ELEKTROMĚR
+# RS485 / ELECTRICITY METER
 ########################################
 
 uart:
@@ -44,7 +44,7 @@ dlms_meter:
   receive_timeout: 1500ms
 
 ########################################
-# RS485 ŘÍZENÍ
+# RS485 DIRECTION CONTROL
 ########################################
 
 switch:
@@ -61,18 +61,18 @@ switch:
     restore_mode: ALWAYS_ON
 
 ########################################
-# SENZORY
+# SENSORS
 ########################################
 
 sensor:
   ######################################
-  # Okamžité výkony
+  # Instantaneous power
   ######################################
 
   - platform: dlms_meter
     dlms_meter_id: dlms
     obis_code: "1.0.1.7.0.255"
-    name: "Odběr aktuálně"
+    name: "Import power"
     device_class: power
     state_class: measurement
     unit_of_measurement: W
@@ -80,19 +80,19 @@ sensor:
   - platform: dlms_meter
     dlms_meter_id: dlms
     obis_code: "1.0.2.7.0.255"
-    name: "Přetok aktuálně"
+    name: "Export power"
     device_class: power
     state_class: measurement
     unit_of_measurement: W
 
   ######################################
-  # Fáze
+  # Phases
   ######################################
 
   - platform: dlms_meter
     dlms_meter_id: dlms
     obis_code: "1.0.21.7.0.255"
-    name: "Odběr L1"
+    name: "Import power L1"
     device_class: power
     state_class: measurement
     unit_of_measurement: W
@@ -100,7 +100,7 @@ sensor:
   - platform: dlms_meter
     dlms_meter_id: dlms
     obis_code: "1.0.41.7.0.255"
-    name: "Odběr L2"
+    name: "Import power L2"
     device_class: power
     state_class: measurement
     unit_of_measurement: W
@@ -108,7 +108,7 @@ sensor:
   - platform: dlms_meter
     dlms_meter_id: dlms
     obis_code: "1.0.61.7.0.255"
-    name: "Odběr L3"
+    name: "Import power L3"
     device_class: power
     state_class: measurement
     unit_of_measurement: W
@@ -116,7 +116,7 @@ sensor:
   - platform: dlms_meter
     dlms_meter_id: dlms
     obis_code: "1.0.22.7.0.255"
-    name: "Přetok L1"
+    name: "Export power L1"
     device_class: power
     state_class: measurement
     unit_of_measurement: W
@@ -124,7 +124,7 @@ sensor:
   - platform: dlms_meter
     dlms_meter_id: dlms
     obis_code: "1.0.42.7.0.255"
-    name: "Přetok L2"
+    name: "Export power L2"
     device_class: power
     state_class: measurement
     unit_of_measurement: W
@@ -132,19 +132,19 @@ sensor:
   - platform: dlms_meter
     dlms_meter_id: dlms
     obis_code: "1.0.62.7.0.255"
-    name: "Přetok L3"
+    name: "Export power L3"
     device_class: power
     state_class: measurement
     unit_of_measurement: W
 
   ######################################
-  # Energie
+  # Energy
   ######################################
 
   - platform: dlms_meter
     dlms_meter_id: dlms
     obis_code: "1.0.1.8.0.255"
-    name: "Celkový odběr"
+    name: "Total import energy"
     device_class: energy
     state_class: total_increasing
     unit_of_measurement: kWh
@@ -154,7 +154,7 @@ sensor:
   - platform: dlms_meter
     dlms_meter_id: dlms
     obis_code: "1.0.1.8.1.255"
-    name: "Odběr tarif 3"
+    name: "Import energy tariff 3"
     device_class: energy
     state_class: total_increasing
     unit_of_measurement: kWh
@@ -164,7 +164,7 @@ sensor:
   - platform: dlms_meter
     dlms_meter_id: dlms
     obis_code: "1.0.1.8.2.255"
-    name: "Odběr VT"
+    name: "Import energy high tariff"
     device_class: energy
     state_class: total_increasing
     unit_of_measurement: kWh
@@ -174,7 +174,7 @@ sensor:
   - platform: dlms_meter
     dlms_meter_id: dlms
     obis_code: "1.0.1.8.3.255"
-    name: "Odběr NT"
+    name: "Import energy low tariff"
     device_class: energy
     state_class: total_increasing
     unit_of_measurement: kWh
@@ -184,7 +184,7 @@ sensor:
   - platform: dlms_meter
     dlms_meter_id: dlms
     obis_code: "1.0.1.8.4.255"
-    name: "Odběr tarif 4"
+    name: "Import energy tariff 4"
     device_class: energy
     state_class: total_increasing
     unit_of_measurement: kWh
@@ -194,7 +194,7 @@ sensor:
   - platform: dlms_meter
     dlms_meter_id: dlms
     obis_code: "1.0.2.8.0.255"
-    name: "Celková dodávka do sítě"
+    name: "Total export energy"
     device_class: energy
     state_class: total_increasing
     unit_of_measurement: kWh
@@ -202,16 +202,16 @@ sensor:
       - multiply: 0.001
 
   ######################################
-  # Diagnostika
+  # Diagnostics
   ######################################
 
   - platform: dlms_meter
     dlms_meter_id: dlms
     obis_code: "0.0.17.0.0.255"
-    name: "Limit výkonu"
+    name: "Power limit"
 
 ########################################
-# TEXTOVÉ SENZORY
+# TEXT SENSORS
 ########################################
 
 text_sensor:
@@ -219,14 +219,14 @@ text_sensor:
   - platform: dlms_meter
     dlms_meter_id: dlms
     obis_code: "0.0.42.0.0.255"
-    name: "Výrobce"
+    name: "Manufacturer"
 
   - platform: dlms_meter
     dlms_meter_id: dlms
     obis_code: "0.0.96.1.0.255"
-    name: "Sériové číslo"
+    name: "Serial number"
 
   - platform: dlms_meter
     dlms_meter_id: dlms
     obis_code: "0.0.96.14.0.255"
-    name: "Aktivní tarif"
+    name: "Active tariff"

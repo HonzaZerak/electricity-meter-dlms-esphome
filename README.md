@@ -12,7 +12,7 @@ customer interface (DLMS/COSEM push data)** using the ESPHome `dlms_meter` compo
 
 ## Supported meters
 The RS485 customer interface is active only on these EG.D meters (per the EG.D document
-*"Komunikační rozhraní RS485"*, 2025): **ZPA AM175**, **Meter & Control ST402D**, **Sagemcom XT211**.
+*"Komunikační rozhraní RS485"* – "RS485 communication interface", 2025): **ZPA AM175**, **Meter & Control ST402D**, **Sagemcom XT211**.
 Tested with **Sagemcom XT211** – the meter pushes a DLMS/COSEM frame **every 60 s** (Push setup – On Schedule 2, HAN),
 no decryption key needed.
 
@@ -43,7 +43,7 @@ RS485 module GND.
 ![Meter cabinet – the UTP cable leaves the cabinet to the ESP](docs/meter-cabinet.jpg)
 
 ![Entities in Home Assistant](docs/ha-entities.png)
-*What you get in Home Assistant – real entities from my installation (entity names in Czech).*
+*What you get in Home Assistant – real entities and values from my installation.*
 
 ## Hardware used
 * **ESP8266 NodeMCU**, powered from a USB charger
@@ -61,7 +61,6 @@ RS485 module GND.
 | MAX3485 terminal A / B, module GND | meter RJ-12 pin 3 / 4 / 6 |
 | MAX3485 VCC / GND | NodeMCU 3V3 / G |
 
-Entity names are in Czech.
 
 ## Code
 The complete ESPHome firmware is in **[`electricity-meter.yaml`](electricity-meter.yaml)**.
@@ -83,7 +82,3 @@ See **[github.com/HonzaZerak](https://github.com/HonzaZerak)** – Bosch oven, S
 ## License
 
 MIT – see [LICENSE](LICENSE).
-
----
-### 🇨🇿 Česky
-Čtení chytrého elektroměru EG.D (Sagemcom XT211, rozhraní RS485 DLMS/COSEM na zásuvce RJ-12 – VT/NT, výkon po fázích, přetoky) přes ESP8266.
