@@ -14,7 +14,11 @@ customer interface (DLMS/COSEM push data)** using the ESPHome `dlms_meter` compo
 The RS485 customer interface is active only on these EG.D meters (per the EG.D document
 *"Komunikační rozhraní RS485"*, 2025): **ZPA AM175**, **Meter & Control ST402D**, **Sagemcom XT211**.
 Tested with **Sagemcom XT211** – the meter pushes a DLMS/COSEM frame **every 60 s** (Push setup – On Schedule 2, HAN),
-no request or decryption key needed.
+no decryption key needed.
+
+The RS485 port is the **customer interface intended by EG.D for informative reading by the customer** – you don't
+need to ask the distributor to enable it (I checked this with EG.D directly; they even sent me the wiring
+documentation). Only plug into the customer RJ-12 port, never open the sealed parts of the meter.
 
 ![Sagemcom XT211 (EG.D)](docs/meter-front.jpg)
 
