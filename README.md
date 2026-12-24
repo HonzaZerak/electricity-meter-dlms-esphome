@@ -46,6 +46,7 @@ RS485 module GND.
 
 ![RJ-12 plug on a UTP cable](docs/rj12-plug.jpg)
 ![Meter cabinet – the UTP cable leaves the cabinet to the ESP](docs/meter-cabinet.jpg)
+*Photo taken during the installation – the UTP cable has just been brought into the meter cabinet (the coil at the bottom) and is **not connected yet**.*
 
 ![Entities in Home Assistant](docs/ha-entities.png)
 *What you get in Home Assistant – real entities and values from my installation.*
