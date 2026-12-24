@@ -1,8 +1,7 @@
-# Smart electricity meter (DLMS/COSEM over RS485) + water meter pulse counter – ESPHome
+# Smart electricity meter (DLMS/COSEM over RS485) → Home Assistant – ESPHome
 
 Reads a **Czech/EU smart electricity meter** (tested with **Sagemcom XT211**, ČEZ/EG.D distribution) via its **RS485
-customer interface (DLMS/COSEM push data)** using the ESPHome `dlms_meter` component, and counts a **water meter**
-reed pulse output on the same ESP8266.
+customer interface (DLMS/COSEM push data)** using the ESPHome `dlms_meter` component on an ESP8266.
 
 > ☕ **Like it? Support the project:** [ko-fi.com/honza26255](https://ko-fi.com/honza26255) ☕ – thank you!
 
@@ -10,12 +9,6 @@ reed pulse output on the same ESP8266.
 * Import / export power now (W), per phase L1–L3 import and export
 * Total import, **VT / NT (high/low tariff)** registers, tariff 3/4, total export to grid (kWh)
 * Power limit, active tariff, manufacturer, meter serial number
-
-## Water meter
-* Reed contact between **RX (GPIO3)** and GND, 1 pulse = 10 l
-* **Reading counted in the ESP and stored in flash** (max. 15 min of pulses lost on power failure) – survives Wi-Fi/HA outages
-* Correct the reading with the number entity "Vodoměr - nastavit stav"; on boot it can take over the HA helper
-  `input_number.water_meter_m3` (adapt or remove)
 
 ## Supported meters
 The RS485 customer interface is active only on these EG.D meters (per the EG.D document
@@ -45,6 +38,9 @@ RS485 module GND.
 ![RJ-12 plug on a UTP cable](docs/rj12-plug.jpg)
 ![Meter cabinet – the UTP cable leaves the cabinet to the ESP](docs/meter-cabinet.jpg)
 
+![Entities in Home Assistant](docs/ha-entities.png)
+*What you get in Home Assistant – real entities from my installation (entity names in Czech).*
+
 ## Wiring (NodeMCU)
 | Signal | Pin |
 |---|---|
@@ -53,9 +49,7 @@ RS485 module GND.
 | RS485 DE | GPIO5 (D1) – held low (receive) |
 | RS485 /RE | GPIO4 (D2) – inverted, receive enabled |
 | RS485 A / B / GND | meter RJ-12 pin 3 / 4 / 6 |
-| Water meter reed | GPIO3 (RX) + GND, internal pull-up |
 
-UART0 logging is disabled (`baud_rate: 0`) because RX is used for the water meter – logs go over Wi-Fi.
 Entity names are in Czech.
 
 ## More projects by ZetorX
@@ -71,4 +65,4 @@ MIT – see [LICENSE](LICENSE).
 
 ---
 ### 🇨🇿 Česky
-Čtení chytrého elektroměru (Sagemcom XT211, rozhraní RS485 DLMS/COSEM – VT/NT, výkon po fázích, přetoky) a vodoměru (pulzy, stav uložený v ESP) jedním ESP8266.
+Čtení chytrého elektroměru EG.D (Sagemcom XT211, rozhraní RS485 DLMS/COSEM na zásuvce RJ-12 – VT/NT, výkon po fázích, přetoky) přes ESP8266.

@@ -1,24 +1,12 @@
 esphome:
-  name: electricity-water-meter
-  friendly_name: Electricity & water meter
-  on_boot:
-    - priority: -100
-      then:
-        # když HA do 90 s neodpoví, začni publikovat vlastní stav
-        - delay: 90s
-        - lambda: 'id(voda_sync) = true;'
-        - component.update: vodomer_stav
+  name: electricity-meter
+  friendly_name: Electricity meter
 
 esp8266:
   board: nodemcuv2
-  restore_from_flash: true   # 22.11.2026: stav vodoměru přežije i výpadek napájení (dřív jen RTC → reset na initial_value)
-
-preferences:
-  flash_write_interval: 15min   # zápis do flash max. 1× za 15 min (šetří flash); při výpadku proudu se ztratí max. 15 min pulzů
 
 logger:
   level: INFO
-  baud_rate: 0   # UART0 vypnutý – RX (GPIO3) slouží pro vodoměr, logy jdou přes Wi-Fi
 
 api:
   encryption:
@@ -36,56 +24,6 @@ wifi:
     password: !secret ap_password
 
 captive_portal:
-
-########################################
-# VODOMĚR – jazýček mezi RX (GPIO3) a GND, 1 impulz = 10 l (přidáno 29.10.2026)
-# Stav počítá ESP a ukládá do flash (přežije výpadek Wi-Fi/HA, restart i výpadek proudu – od 22.11.2026),
-# opravit jde přes entitu „Vodoměr - nastavit stav“.
-########################################
-
-globals:
-  - id: voda_litry   # celé litry – float by při sčítání 0,01 m³ ujížděl
-    type: int
-    restore_value: true
-    initial_value: '163940'   # při prvním startu po zapnutí restore_from_flash (22.11.2026)
-
-  - id: voda_sync   # po startu nejdřív porovnat s HA, teprve pak publikovat stav
-    type: bool
-    restore_value: false
-    initial_value: 'false'
-
-binary_sensor:
-  - platform: gpio
-    id: vodomer_impulz
-    name: "Vodoměr impulz"
-    pin:
-      number: GPIO3
-      mode:
-        input: true
-        pullup: true
-      inverted: true
-    filters:
-      - delayed_on: 50ms
-      - delayed_off: 50ms
-    on_press:
-      - lambda: 'id(voda_litry) += 10;'
-      - component.update: vodomer_stav
-
-number:
-  - platform: template
-    name: "Vodoměr - nastavit stav"
-    id: vodomer_nastavit
-    entity_category: config
-    unit_of_measurement: m³
-    min_value: 0
-    max_value: 99999
-    step: 0.01
-    mode: box
-    lambda: 'return id(voda_litry) / 1000.0f;'
-    update_interval: 60s
-    set_action:
-      - lambda: 'id(voda_litry) = (int) lroundf(x * 1000.0f);'
-      - component.update: vodomer_stav
 
 ########################################
 # RS485 / ELEKTROMĚR
@@ -127,37 +65,6 @@ switch:
 ########################################
 
 sensor:
-
-  - platform: template
-    name: "Vodoměr stav"
-    id: vodomer_stav
-    device_class: water
-    state_class: total_increasing
-    unit_of_measurement: m³
-    accuracy_decimals: 2
-    lambda: |-
-      if (!id(voda_sync)) return {};
-      return id(voda_litry) / 1000.0f;
-    update_interval: 60s
-
-  # Pojistka (22.11.2026): po startu převezme stav z HA, pokud je HA výš o max. 500 l
-  # (pulzy od posledního zápisu do flash ztracené výpadkem proudu)
-  - platform: homeassistant
-    id: ha_voda_m3
-    entity_id: input_number.water_meter_m3
-    internal: true
-    on_value:
-      - lambda: |-
-          if (id(voda_sync) || isnan(x)) return;
-          int ha = (int) lroundf(x * 1000.0f);
-          int rozdil = ha - id(voda_litry);
-          if (rozdil > 0 && rozdil <= 500) {
-            id(voda_litry) = ha;
-            ESP_LOGI("vodomer", "Prevzat stav z HA: +%d l", rozdil);
-          }
-          id(voda_sync) = true;
-      - component.update: vodomer_stav
-
   ######################################
   # Okamžité výkony
   ######################################
