@@ -1,0 +1,325 @@
+esphome:
+  name: electricity-water-meter
+  friendly_name: Electricity & water meter
+  on_boot:
+    - priority: -100
+      then:
+        # když HA do 90 s neodpoví, začni publikovat vlastní stav
+        - delay: 90s
+        - lambda: 'id(voda_sync) = true;'
+        - component.update: vodomer_stav
+
+esp8266:
+  board: nodemcuv2
+  restore_from_flash: true   # 22.11.2026: stav vodoměru přežije i výpadek napájení (dřív jen RTC → reset na initial_value)
+
+preferences:
+  flash_write_interval: 15min   # zápis do flash max. 1× za 15 min (šetří flash); při výpadku proudu se ztratí max. 15 min pulzů
+
+logger:
+  level: INFO
+  baud_rate: 0   # UART0 vypnutý – RX (GPIO3) slouží pro vodoměr, logy jdou přes Wi-Fi
+
+api:
+  encryption:
+    key: !secret api_encryption_key
+
+ota:
+  - platform: esphome
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+  ap:
+    ssid: "Meter-Fallback"
+    password: !secret ap_password
+
+captive_portal:
+
+########################################
+# VODOMĚR – jazýček mezi RX (GPIO3) a GND, 1 impulz = 10 l (přidáno 29.10.2026)
+# Stav počítá ESP a ukládá do flash (přežije výpadek Wi-Fi/HA, restart i výpadek proudu – od 22.11.2026),
+# opravit jde přes entitu „Vodoměr - nastavit stav“.
+########################################
+
+globals:
+  - id: voda_litry   # celé litry – float by při sčítání 0,01 m³ ujížděl
+    type: int
+    restore_value: true
+    initial_value: '163940'   # při prvním startu po zapnutí restore_from_flash (22.11.2026)
+
+  - id: voda_sync   # po startu nejdřív porovnat s HA, teprve pak publikovat stav
+    type: bool
+    restore_value: false
+    initial_value: 'false'
+
+binary_sensor:
+  - platform: gpio
+    id: vodomer_impulz
+    name: "Vodoměr impulz"
+    pin:
+      number: GPIO3
+      mode:
+        input: true
+        pullup: true
+      inverted: true
+    filters:
+      - delayed_on: 50ms
+      - delayed_off: 50ms
+    on_press:
+      - lambda: 'id(voda_litry) += 10;'
+      - component.update: vodomer_stav
+
+number:
+  - platform: template
+    name: "Vodoměr - nastavit stav"
+    id: vodomer_nastavit
+    entity_category: config
+    unit_of_measurement: m³
+    min_value: 0
+    max_value: 99999
+    step: 0.01
+    mode: box
+    lambda: 'return id(voda_litry) / 1000.0f;'
+    update_interval: 60s
+    set_action:
+      - lambda: 'id(voda_litry) = (int) lroundf(x * 1000.0f);'
+      - component.update: vodomer_stav
+
+########################################
+# RS485 / ELEKTROMĚR
+########################################
+
+uart:
+  id: meter_uart
+  rx_pin: GPIO12
+  tx_pin: GPIO13
+  baud_rate: 9600
+  parity: NONE
+  stop_bits: 1
+  rx_buffer_size: 1024
+
+dlms_meter:
+  id: dlms
+  uart_id: meter_uart
+  receive_timeout: 1500ms
+
+########################################
+# RS485 ŘÍZENÍ
+########################################
+
+switch:
+  - platform: gpio
+    id: rs485_de
+    pin: GPIO5
+    restore_mode: ALWAYS_OFF
+
+  - platform: gpio
+    id: rs485_re
+    pin:
+      number: GPIO4
+      inverted: true
+    restore_mode: ALWAYS_ON
+
+########################################
+# SENZORY
+########################################
+
+sensor:
+
+  - platform: template
+    name: "Vodoměr stav"
+    id: vodomer_stav
+    device_class: water
+    state_class: total_increasing
+    unit_of_measurement: m³
+    accuracy_decimals: 2
+    lambda: |-
+      if (!id(voda_sync)) return {};
+      return id(voda_litry) / 1000.0f;
+    update_interval: 60s
+
+  # Pojistka (22.11.2026): po startu převezme stav z HA, pokud je HA výš o max. 500 l
+  # (pulzy od posledního zápisu do flash ztracené výpadkem proudu)
+  - platform: homeassistant
+    id: ha_voda_m3
+    entity_id: input_number.water_meter_m3
+    internal: true
+    on_value:
+      - lambda: |-
+          if (id(voda_sync) || isnan(x)) return;
+          int ha = (int) lroundf(x * 1000.0f);
+          int rozdil = ha - id(voda_litry);
+          if (rozdil > 0 && rozdil <= 500) {
+            id(voda_litry) = ha;
+            ESP_LOGI("vodomer", "Prevzat stav z HA: +%d l", rozdil);
+          }
+          id(voda_sync) = true;
+      - component.update: vodomer_stav
+
+  ######################################
+  # Okamžité výkony
+  ######################################
+
+  - platform: dlms_meter
+    dlms_meter_id: dlms
+    obis_code: "1.0.1.7.0.255"
+    name: "Odběr aktuálně"
+    device_class: power
+    state_class: measurement
+    unit_of_measurement: W
+
+  - platform: dlms_meter
+    dlms_meter_id: dlms
+    obis_code: "1.0.2.7.0.255"
+    name: "Přetok aktuálně"
+    device_class: power
+    state_class: measurement
+    unit_of_measurement: W
+
+  ######################################
+  # Fáze
+  ######################################
+
+  - platform: dlms_meter
+    dlms_meter_id: dlms
+    obis_code: "1.0.21.7.0.255"
+    name: "Odběr L1"
+    device_class: power
+    state_class: measurement
+    unit_of_measurement: W
+
+  - platform: dlms_meter
+    dlms_meter_id: dlms
+    obis_code: "1.0.41.7.0.255"
+    name: "Odběr L2"
+    device_class: power
+    state_class: measurement
+    unit_of_measurement: W
+
+  - platform: dlms_meter
+    dlms_meter_id: dlms
+    obis_code: "1.0.61.7.0.255"
+    name: "Odběr L3"
+    device_class: power
+    state_class: measurement
+    unit_of_measurement: W
+
+  - platform: dlms_meter
+    dlms_meter_id: dlms
+    obis_code: "1.0.22.7.0.255"
+    name: "Přetok L1"
+    device_class: power
+    state_class: measurement
+    unit_of_measurement: W
+
+  - platform: dlms_meter
+    dlms_meter_id: dlms
+    obis_code: "1.0.42.7.0.255"
+    name: "Přetok L2"
+    device_class: power
+    state_class: measurement
+    unit_of_measurement: W
+
+  - platform: dlms_meter
+    dlms_meter_id: dlms
+    obis_code: "1.0.62.7.0.255"
+    name: "Přetok L3"
+    device_class: power
+    state_class: measurement
+    unit_of_measurement: W
+
+  ######################################
+  # Energie
+  ######################################
+
+  - platform: dlms_meter
+    dlms_meter_id: dlms
+    obis_code: "1.0.1.8.0.255"
+    name: "Celkový odběr"
+    device_class: energy
+    state_class: total_increasing
+    unit_of_measurement: kWh
+    filters:
+      - multiply: 0.001
+
+  - platform: dlms_meter
+    dlms_meter_id: dlms
+    obis_code: "1.0.1.8.1.255"
+    name: "Odběr tarif 3"
+    device_class: energy
+    state_class: total_increasing
+    unit_of_measurement: kWh
+    filters:
+      - multiply: 0.001
+
+  - platform: dlms_meter
+    dlms_meter_id: dlms
+    obis_code: "1.0.1.8.2.255"
+    name: "Odběr VT"
+    device_class: energy
+    state_class: total_increasing
+    unit_of_measurement: kWh
+    filters:
+      - multiply: 0.001
+
+  - platform: dlms_meter
+    dlms_meter_id: dlms
+    obis_code: "1.0.1.8.3.255"
+    name: "Odběr NT"
+    device_class: energy
+    state_class: total_increasing
+    unit_of_measurement: kWh
+    filters:
+      - multiply: 0.001
+
+  - platform: dlms_meter
+    dlms_meter_id: dlms
+    obis_code: "1.0.1.8.4.255"
+    name: "Odběr tarif 4"
+    device_class: energy
+    state_class: total_increasing
+    unit_of_measurement: kWh
+    filters:
+      - multiply: 0.001
+
+  - platform: dlms_meter
+    dlms_meter_id: dlms
+    obis_code: "1.0.2.8.0.255"
+    name: "Celková dodávka do sítě"
+    device_class: energy
+    state_class: total_increasing
+    unit_of_measurement: kWh
+    filters:
+      - multiply: 0.001
+
+  ######################################
+  # Diagnostika
+  ######################################
+
+  - platform: dlms_meter
+    dlms_meter_id: dlms
+    obis_code: "0.0.17.0.0.255"
+    name: "Limit výkonu"
+
+########################################
+# TEXTOVÉ SENZORY
+########################################
+
+text_sensor:
+
+  - platform: dlms_meter
+    dlms_meter_id: dlms
+    obis_code: "0.0.42.0.0.255"
+    name: "Výrobce"
+
+  - platform: dlms_meter
+    dlms_meter_id: dlms
+    obis_code: "0.0.96.1.0.255"
+    name: "Sériové číslo"
+
+  - platform: dlms_meter
+    dlms_meter_id: dlms
+    obis_code: "0.0.96.14.0.255"
+    name: "Aktivní tarif"
