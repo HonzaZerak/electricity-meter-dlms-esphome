@@ -17,6 +17,34 @@ reed pulse output on the same ESP8266.
 * Correct the reading with the number entity "Vodoměr - nastavit stav"; on boot it can take over the HA helper
   `input_number.water_meter_m3` (adapt or remove)
 
+## Supported meters
+The RS485 customer interface is active only on these EG.D meters (per the EG.D document
+*"Komunikační rozhraní RS485"*, 2025): **ZPA AM175**, **Meter & Control ST402D**, **Sagemcom XT211**.
+Tested with **Sagemcom XT211** – the meter pushes a DLMS/COSEM frame **every 60 s** (Push setup – On Schedule 2, HAN),
+no request or decryption key needed.
+
+![Sagemcom XT211 (EG.D)](docs/meter-front.jpg)
+
+## Meter RS485 port (RJ-12, 6P6C)
+The socket is on the **underside of the meter**, accessible without breaking any seal:
+
+![RJ-12 port on the underside](docs/meter-rj12-port.jpg)
+
+| RJ-12 pin | Signal |
+|---|---|
+| 1 | not connected |
+| 2 | not connected |
+| **3** | **Data A** |
+| **4** | **Data B** |
+| 5 | not connected |
+| **6** | **Shield (GND)** |
+
+Use a twisted pair for A/B (e.g. one pair of a UTP cable crimped into a 6P6C plug) and connect pin 6 to the
+RS485 module GND.
+
+![RJ-12 plug on a UTP cable](docs/rj12-plug.jpg)
+![Meter cabinet – the UTP cable leaves the cabinet to the ESP](docs/meter-cabinet.jpg)
+
 ## Wiring (NodeMCU)
 | Signal | Pin |
 |---|---|
@@ -24,7 +52,7 @@ reed pulse output on the same ESP8266.
 | RS485 module DI ← ESP TX | GPIO13 (D7) |
 | RS485 DE | GPIO5 (D1) – held low (receive) |
 | RS485 /RE | GPIO4 (D2) – inverted, receive enabled |
-| RS485 A/B | meter customer interface (see your distributor's documentation) |
+| RS485 A / B / GND | meter RJ-12 pin 3 / 4 / 6 |
 | Water meter reed | GPIO3 (RX) + GND, internal pull-up |
 
 UART0 logging is disabled (`baud_rate: 0`) because RX is used for the water meter – logs go over Wi-Fi.
