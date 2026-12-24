@@ -41,6 +41,15 @@ RS485 module GND.
 ![Entities in Home Assistant](docs/ha-entities.png)
 *What you get in Home Assistant – real entities from my installation (entity names in Czech).*
 
+## Hardware used
+* **ESP8266 NodeMCU**, powered from a USB charger
+* **MAX485 RS485 ↔ TTL module** – the common blue board with a green 2-pin screw terminal (A, B) and the pins
+  `RO RE DE DI` + `VCC GND` (~1 €)
+* RJ-12 (6P) plug + a piece of cable (I used UTP) to the meter's customer port
+
+Note: the MAX485 is a 5 V chip. If you power it from 5 V, its RO output is 5 V too – the ESP8266 usually copes,
+but the cleaner way is a simple divider on RO (or a 3.3 V MAX3485 module).
+
 ## Wiring (NodeMCU)
 | Signal | Pin |
 |---|---|
@@ -48,7 +57,8 @@ RS485 module GND.
 | RS485 module DI ← ESP TX | GPIO13 (D7) |
 | RS485 DE | GPIO5 (D1) – held low (receive) |
 | RS485 /RE | GPIO4 (D2) – inverted, receive enabled |
-| RS485 A / B / GND | meter RJ-12 pin 3 / 4 / 6 |
+| MAX485 terminal A / B, module GND | meter RJ-12 pin 3 / 4 / 6 |
+| MAX485 VCC / GND | NodeMCU power (see note above) / G |
 
 Entity names are in Czech.
 
