@@ -52,6 +52,8 @@ RS485 module GND.
 * RJ-12 (6P) plug + a piece of cable (I used UTP) to the meter's customer port
 
 ## Wiring (NodeMCU)
+![Wiring schematic](docs/wiring.png)
+
 | Signal | Pin |
 |---|---|
 | RS485 module RO → ESP RX | GPIO12 (D6) |
@@ -71,6 +73,42 @@ The complete ESPHome firmware is in **[`electricity-meter.yaml`](electricity-met
    (only the ones the YAML uses – look for `!secret`).
 3. Adjust the pins / sensor addresses marked in the comments, then **Install** (first time over USB, later over Wi-Fi).
 4. Home Assistant discovers the device automatically (ESPHome integration).
+
+## Home Assistant examples
+Add the meter to the **Energy dashboard** (Settings → Dashboards → Energy):
+* Grid consumption: `sensor.electricity_meter_import_energy_high_tariff` and `sensor.electricity_meter_import_energy_low_tariff`
+  (or `sensor.electricity_meter_total_import_energy`)
+* Return to grid: `sensor.electricity_meter_total_export_energy`
+
+Net power (positive = import, negative = export) as a template sensor:
+```yaml
+template:
+  - sensor:
+      - name: "Grid power"
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        state: >
+          {{ states('sensor.electricity_meter_import_power') | float(0)
+             - states('sensor.electricity_meter_export_power') | float(0) }}
+```
+Dashboard card:
+```yaml
+type: entities
+title: Electricity meter
+entities:
+  - sensor.electricity_meter_import_power
+  - sensor.electricity_meter_export_power
+  - sensor.electricity_meter_active_tariff
+  - sensor.electricity_meter_import_energy_high_tariff
+  - sensor.electricity_meter_import_energy_low_tariff
+  - sensor.electricity_meter_total_export_energy
+```
+
+## Troubleshooting
+* **No values** – swap A and B; the meter pushes data only every 60 s, so wait at least a minute.
+* **Some values missing** – different meters push different OBIS codes; check the ESPHome log for the received codes.
+* Use only the customer RJ-12 port – never open the sealed parts of the meter.
 
 ## More projects by ZetorX
 See **[github.com/HonzaZerak](https://github.com/HonzaZerak)** – Bosch oven, Samsung washer, AEG dryer, OpenTherm boiler, Tigo, WATTrouter and more.

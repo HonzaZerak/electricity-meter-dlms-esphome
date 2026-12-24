@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="440" viewBox="0 0 1180 440" font-family="DejaVu Sans, Arial">
+<rect width="1180" height="440" fill="#fff"/>
+<text x="590.0" y="38" text-anchor="middle" font-size="24" font-weight="bold">Electricity meter → NodeMCU via MAX3485 (RS485)</text>
+<rect x="40" y="80" width="260" height="286" rx="12" fill="#e3f2fd" stroke="#37474f" stroke-width="2.5"/>
+<text x="170.0" y="110" text-anchor="middle" font-weight="bold" font-size="20">NodeMCU (ESP8266)</text>
+<text x="170.0" y="132" text-anchor="middle" font-size="13" fill="#555">USB charger</text>
+<circle cx="300" cy="160" r="6" fill="#263238"/>
+<text x="286" y="165" text-anchor="end" font-size="15">3V3</text>
+<circle cx="300" cy="196" r="6" fill="#263238"/>
+<text x="286" y="201" text-anchor="end" font-size="15">G</text>
+<circle cx="300" cy="232" r="6" fill="#263238"/>
+<text x="286" y="237" text-anchor="end" font-size="15">D6 (GPIO12)</text>
+<circle cx="300" cy="268" r="6" fill="#263238"/>
+<text x="286" y="273" text-anchor="end" font-size="15">D7 (GPIO13)</text>
+<circle cx="300" cy="304" r="6" fill="#263238"/>
+<text x="286" y="309" text-anchor="end" font-size="15">D1 (GPIO5)</text>
+<circle cx="300" cy="340" r="6" fill="#263238"/>
+<text x="286" y="345" text-anchor="end" font-size="15">D2 (GPIO4)</text>
+<rect x="470" y="80" width="240" height="286" rx="12" fill="#e8f5e9" stroke="#37474f" stroke-width="2.5"/>
+<text x="590.0" y="110" text-anchor="middle" font-weight="bold" font-size="20">MAX3485 module</text>
+<text x="590.0" y="132" text-anchor="middle" font-size="13" fill="#555">3.3 V RS485 transceiver</text>
+<circle cx="470" cy="160" r="6" fill="#263238"/>
+<text x="484" y="165" text-anchor="start" font-size="15">VCC</text>
+<circle cx="470" cy="196" r="6" fill="#263238"/>
+<text x="484" y="201" text-anchor="start" font-size="15">GND</text>
+<circle cx="470" cy="232" r="6" fill="#263238"/>
+<text x="484" y="237" text-anchor="start" font-size="15">RO</text>
+<circle cx="470" cy="268" r="6" fill="#263238"/>
+<text x="484" y="273" text-anchor="start" font-size="15">DI</text>
+<circle cx="470" cy="304" r="6" fill="#263238"/>
+<text x="484" y="309" text-anchor="start" font-size="15">DE</text>
+<circle cx="470" cy="340" r="6" fill="#263238"/>
+<text x="484" y="345" text-anchor="start" font-size="15">RE</text>
+<rect x="880" y="80" width="260" height="178" rx="12" fill="#fff3e0" stroke="#37474f" stroke-width="2.5"/>
+<text x="1010.0" y="110" text-anchor="middle" font-weight="bold" font-size="20">Meter RJ-12 port</text>
+<text x="1010.0" y="132" text-anchor="middle" font-size="13" fill="#555">customer port, 6P6C</text>
+<circle cx="880" cy="160" r="6" fill="#263238"/>
+<text x="894" y="165" text-anchor="start" font-size="15">pin 3 – A</text>
+<circle cx="880" cy="196" r="6" fill="#263238"/>
+<text x="894" y="201" text-anchor="start" font-size="15">pin 4 – B</text>
+<circle cx="880" cy="232" r="6" fill="#263238"/>
+<text x="894" y="237" text-anchor="start" font-size="15">pin 6 – GND</text>
+<polyline points="300,160 385.0,160 385.0,160 470,160" fill="none" stroke="#d32f2f" stroke-width="4"/>
+<polyline points="300,196 385.0,196 385.0,196 470,196" fill="none" stroke="#000" stroke-width="4"/>
+<polyline points="300,232 385.0,232 385.0,232 470,232" fill="none" stroke="#1565c0" stroke-width="4"/>
+<polyline points="300,268 385.0,268 385.0,268 470,268" fill="none" stroke="#6a1b9a" stroke-width="4"/>
+<polyline points="300,304 385.0,304 385.0,304 470,304" fill="none" stroke="#2e7d32" stroke-width="4"/>
+<polyline points="300,340 385.0,340 385.0,340 470,340" fill="none" stroke="#2e7d32" stroke-width="4"/>
+<circle cx="710" cy="160" r="6" fill="#263238"/><text x="696" y="165" text-anchor="end" font-size="15">A</text>
+<circle cx="710" cy="196" r="6" fill="#263238"/><text x="696" y="201" text-anchor="end" font-size="15">B</text>
+<circle cx="710" cy="232" r="6" fill="#263238"/><text x="696" y="237" text-anchor="end" font-size="15">GND</text>
+<polyline points="710,160 795.0,160 795.0,160 880,160" fill="none" stroke="#ef6c00" stroke-width="4"/>
+<polyline points="710,196 795.0,196 795.0,196 880,196" fill="none" stroke="#1565c0" stroke-width="4"/>
+<polyline points="710,232 795.0,232 795.0,232 880,232" fill="none" stroke="#000" stroke-width="4"/>
+<text x="30" y="396" font-size="15" fill="#2e7d32">DE held low + RE enabled = receive only – nothing is sent to the meter.</text>
+<text x="30" y="420" font-size="15" fill="#c62828">RJ-12 pins 1, 2, 5 are not connected. Use only the customer port, never open sealed parts.</text>
+</svg>
