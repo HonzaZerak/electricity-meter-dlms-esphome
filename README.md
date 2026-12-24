@@ -31,7 +31,7 @@ UART0 logging is disabled (`baud_rate: 0`) because RX is used for the water mete
 Entity names are in Czech.
 
 ## More projects by ZetorX
-See **[github.com/HonzaZerak](https://github.com/HonzaZerak)** – Bosch oven, Samsung washer, AEG dryer, OpenTherm boiler, Tigo, WATTrouter and more.
+See **[github.com/HonzaZerak](https://github.com/HonzaZerak)** – Bosch oven, Samsung washer, AEG dryer, OpenTherm boiler, WATTrouter and more.
 
 ## Author
 
