@@ -1,4 +1,4 @@
-# Smart electricity meter (DLMS/COSEM over RS485) → Home Assistant – ESPHome
+# Smart electricity meter (DLMS/COSEM over RS485) → Home Assistant (ESPHome)
 
 Reads a **Czech/EU smart electricity meter** (tested with **Sagemcom XT211**, ČEZ/EG.D distribution) via its **RS485
 customer interface (DLMS/COSEM push data)** using the ESPHome `dlms_meter` component on an ESP8266.
