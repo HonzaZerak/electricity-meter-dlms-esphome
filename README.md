@@ -43,12 +43,9 @@ RS485 module GND.
 
 ## Hardware used
 * **ESP8266 NodeMCU**, powered from a USB charger
-* **MAX485 RS485 ↔ TTL module** – the common blue board with a green 2-pin screw terminal (A, B) and the pins
-  `RO RE DE DI` + `VCC GND` (~1 €)
+* **MAX3485 RS485 ↔ TTL module** (3.3 V version of the common MAX485 board) – screw terminal A, B and pins
+  `RO RE DE DI` + `VCC GND`; powered from the NodeMCU **3V3**, so all signal levels are 3.3 V (no divider needed)
 * RJ-12 (6P) plug + a piece of cable (I used UTP) to the meter's customer port
-
-Note: the MAX485 is a 5 V chip. If you power it from 5 V, its RO output is 5 V too – the ESP8266 usually copes,
-but the cleaner way is a simple divider on RO (or a 3.3 V MAX3485 module).
 
 ## Wiring (NodeMCU)
 | Signal | Pin |
@@ -57,8 +54,8 @@ but the cleaner way is a simple divider on RO (or a 3.3 V MAX3485 module).
 | RS485 module DI ← ESP TX | GPIO13 (D7) |
 | RS485 DE | GPIO5 (D1) – held low (receive) |
 | RS485 /RE | GPIO4 (D2) – inverted, receive enabled |
-| MAX485 terminal A / B, module GND | meter RJ-12 pin 3 / 4 / 6 |
-| MAX485 VCC / GND | NodeMCU power (see note above) / G |
+| MAX3485 terminal A / B, module GND | meter RJ-12 pin 3 / 4 / 6 |
+| MAX3485 VCC / GND | NodeMCU 3V3 / G |
 
 Entity names are in Czech.
 
