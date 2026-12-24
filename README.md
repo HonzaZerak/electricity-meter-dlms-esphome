@@ -39,6 +39,11 @@ The socket is on the **underside of the meter**, accessible without breaking any
 Use a twisted pair for A/B (e.g. one pair of a UTP cable crimped into a 6P6C plug) and connect pin 6 to the
 RS485 module GND.
 
+> **Note to the photo below:** my plug is crimped with more wires (all 6 positions), but **only pins 3, 4 and 6 are used**
+> (A, B, GND – see the schematic); the other wires are not connected on the ESP side.
+> **Wire colours do not matter** – just keep the right order: the wire on RJ-12 pin 3 goes to **A**, pin 4 to **B**
+> and pin 6 to **GND** of the MAX3485 module at the other end.
+
 ![RJ-12 plug on a UTP cable](docs/rj12-plug.jpg)
 ![Meter cabinet – the UTP cable leaves the cabinet to the ESP](docs/meter-cabinet.jpg)
 
