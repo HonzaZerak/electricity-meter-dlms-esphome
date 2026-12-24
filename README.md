@@ -43,4 +43,4 @@ MIT – see [LICENSE](LICENSE).
 
 ---
 ### 🇨🇿 Česky
-Čtení chytrého elektoměru (Sagemcom XT211, rozhraní RS485 DLMS/COSEM – VT/NT, výkon po fázích, přetoky) a vodoměru (pulzy, stav uložený v ESP) jedním ESP8266.
+Čtení chytrého elektroměru (Sagemcom XT211, rozhraní RS485 DLMS/COSEM – VT/NT, výkon po fázích, přetoky) a vodoměru (pulzy, stav uložený v ESP) jedním ESP8266.
