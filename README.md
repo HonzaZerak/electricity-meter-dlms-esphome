@@ -119,6 +119,7 @@ entities:
 ## More projects by ZetorX
 See **[github.com/HonzaZerak](https://github.com/HonzaZerak)** – Bosch oven, Samsung washer, AEG dryer, OpenTherm boiler, Tigo, WATTrouter and more.
 * [tapo-c200-unbrick-uart-recovery](https://github.com/HonzaZerak/tapo-c200-unbrick-uart-recovery) – Tapo C200 v1 unbrick – UART console + hidden Ethernet recovery
+* [solax-ev-charger-solar-home-assistant](https://github.com/HonzaZerak/solax-ev-charger-solar-home-assistant) – SolaX X3-HAC EV charger – smart solar & off-peak charging (blueprints)
 
 ## Author
 
