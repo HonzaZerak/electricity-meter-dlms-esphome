@@ -116,14 +116,15 @@ entities:
 * **Some values missing** – different meters push different OBIS codes; check the ESPHome log for the received codes.
 * Use only the customer RJ-12 port – never open the sealed parts of the meter.
 
-## More projects by ZetorX
+## More projects by OLAF
 See **[github.com/HonzaZerak](https://github.com/HonzaZerak)** – Bosch oven, Samsung washer, AEG dryer, OpenTherm boiler, Tigo, WATTrouter and more.
 * [tapo-c200-unbrick-uart-recovery](https://github.com/HonzaZerak/tapo-c200-unbrick-uart-recovery) – Tapo C200 v1 unbrick – UART console + hidden Ethernet recovery
 * [solax-ev-charger-solar-home-assistant](https://github.com/HonzaZerak/solax-ev-charger-solar-home-assistant) – SolaX X3-HAC EV charger – smart solar & off-peak charging (blueprints)
+* [home-assistant-voice-pe-custom-wake-word](https://github.com/HonzaZerak/home-assistant-voice-pe-custom-wake-word) – Voice PE – train your own wake word (Home Assistant add-on)
 
 ## Author
 
-**ZetorX** – ☕ [ko-fi.com/honza26255](https://ko-fi.com/honza26255)
+**OLAF** – ☕ [ko-fi.com/honza26255](https://ko-fi.com/honza26255)
 
 ## License
 
